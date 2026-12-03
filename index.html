@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="sticker">
+  <title>Explorateur des Cours d'Eau — Jeu de vocabulaire hydrographique</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Sticker) */
+      --background: #fef7ff;
+      --surface-container-low: #ffffff;
+      --surface-container: #f8eef8;
+      --surface-container-high: #f2e8f2;
+
+      /* Ink */
+      --on-surface: #2e1a28;
+      --on-surface-variant: #604868;
+
+      /* Rules */
+      --outline: #907898;
+      --outline-variant: #dcc8e0;
+
+      /* Accents */
+      --primary: #c2207f;
+      --on-primary: #ffffff;
+      --primary-container: #f080c0;
+      --on-primary-container: #2e1a28;
+      --secondary: #7c52aa;
+      --on-secondary: #ffffff;
+      --tertiary: #0096cc;
+      --error: #c53030;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #c2207f;
+      --data-2: #7c52aa;
+      --data-3: #0096cc;
+      --data-4: #d96a00;
+      --data-context: #c8b8d0;
+
+      /* Semantic & Feedback */
+      --positive: #147a50;
+      --positive-bg: #e2f7ed;
+      --warning: #b85600;
+      --warning-bg: #fff2e0;
+      --error-bg: #fdeaea;
+      --tertiary-bg: #e0f5fc;
+      --secondary-bg: #f1eaf9;
+      --focus: #c2207f;
+
+      /* Landscape & River SVG tokens */
+      --map-sky: #ebf7fc;
+      --map-land: #f6f2ea;
+      --map-valley: #e5f3df;
+      --map-meadow: #cbe6c3;
+      --map-mountain: #b7a8c6;
+      --map-mountain-shade: #9b8aad;
+      --map-snow: #ffffff;
+      --map-water: #25a5dc;
+      --map-water-deep: #0075a8;
+      --map-water-foam: #bfeafa;
+      --map-sand: #f4deb4;
+      --map-tree: #359763;
+      --map-tree-dark: #257249;
+      --map-pin-idle: #ffffff;
+
+      /* Fonts */
+      --font-headline: 'DM Sans', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-label: 'DM Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 1rem;
+      --rounded-lg: 2rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --shadow-pink: 0 4px 16px rgb(224 64 160 / 0.2);
+      --shadow-pink-deep: 0 10px 28px rgb(224 64 160 / 0.32);
+      --shadow-grape: 0 4px 16px rgb(124 82 170 / 0.2);
+      --shadow-grape-deep: 0 10px 28px rgb(124 82 170 / 0.32);
+      --shadow-sky: 0 4px 16px rgb(0 150 204 / 0.2);
+      --shadow-positive: 0 4px 16px rgb(20 122 80 / 0.22);
+      --focus-ring-shadow: 0 0 0 3px rgb(194 32 127 / 0.18);
+      --pop-scale: scale(1.03);
+      --lift: translateY(-4px);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      color: var(--on-surface);
+      background-color: var(--background);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography */
+    .display {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--display-size);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .display em {
+      font-style: normal;
+      color: var(--primary);
+    }
+
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    p { margin: 0; max-width: 65ch; }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--on-surface-variant);
+    }
+
+    .key-figure {
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    /* Header & Segmented Navigation */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-lg);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .brand-sub {
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: var(--space-xs);
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: none;
+      border-radius: var(--rounded-full);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-in-out),
+                  color var(--dur-short) var(--ease-in-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+
+    .seg-btn:hover {
+      color: var(--on-surface);
+      transform: var(--pop-scale);
+    }
+
+    .seg-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .player-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      background: var(--secondary-bg);
+      color: var(--secondary);
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-lg);
+    }
+    .card-sky { box-shadow: var(--shadow-sky); }
+    .card-grape { box-shadow: var(--shadow-grape); }
+
+    .hero-panel {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-pink);
+      padding: var(--space-xl);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border: 2px solid transparent;
+      border-radius: var(--rounded-full);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-in-out);
+    }
+
+    .btn:hover:not(:disabled) { transform: var(--pop-scale); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .btn-primary:hover:not(:disabled) { box-shadow: var(--shadow-pink-deep); }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: var(--on-secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .btn-secondary:hover:not(:disabled) { box-shadow: var(--shadow-grape-deep); }
+
+    .btn-outline {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      border-color: var(--outline-variant);
+      box-shadow: var(--shadow-pink);
+    }
+
+    .btn-quiet {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-md);
+    }
+    .btn-quiet:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn-danger-outline {
+      background: var(--surface-container-low);
+      color: var(--error);
+      border-color: var(--error);
+    }
+    .btn-danger-outline[data-armed="true"] {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--secondary);
+      color: var(--secondary);
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    .tag-positive {
+      background: var(--positive-bg);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+    .tag-error {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error);
+    }
+    .tag-warning {
+      background: var(--warning-bg);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--on-surface);
+    }
+
+    .input-pill, .select-pill {
+      min-height: 46px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 600;
+      transition: border-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .select-pill {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    .input-pill:focus, .select-pill:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--surface-container-low);
+      box-shadow: var(--focus-ring-shadow);
+    }
+
+    .input-error {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    .inline-msg {
+      min-height: 1.25rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--error);
+    }
+
+    /* Welcome / Name Screen Layout */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .name-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .name-form-row .field-group {
+      flex: 1 1 240px;
+    }
+
+    .quick-players {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .chip-btn:hover {
+      transform: var(--pop-scale);
+      border-color: var(--secondary);
+      background: var(--secondary-bg);
+    }
+
+    .activity-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    .preview-mini-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      box-shadow: var(--shadow-sky);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .preview-mini-card:nth-child(2n) { box-shadow: var(--shadow-grape); }
+    .preview-mini-card:nth-child(3n) { box-shadow: var(--shadow-pink); }
+
+    /* Progress Bar (Lollipop pill) */
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tertiary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+
+    .step-dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .step-pill.current {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .step-pill.done {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+
+    /* Interactive River SVG */
+    .map-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .svg-frame {
+      background: var(--map-sky);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sky);
+      min-height: 300px;
+    }
+
+    .river-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hotspot-group {
+      cursor: pointer;
+    }
+    .hotspot-group:focus-visible {
+      outline: none;
+    }
+    .hotspot-circle {
+      fill: var(--map-pin-idle);
+      stroke: var(--primary);
+      stroke-width: 3;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  fill var(--dur-short) var(--ease-out);
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .hotspot-group:hover .hotspot-circle,
+    .hotspot-group:focus-visible .hotspot-circle {
+      transform: scale(1.16);
+      fill: var(--primary-container);
+    }
+    .hotspot-group.selected .hotspot-circle {
+      fill: var(--primary);
+      stroke: var(--surface-container-low);
+      transform: scale(1.18);
+    }
+    .hotspot-group.correct .hotspot-circle {
+      fill: var(--positive);
+      stroke: var(--surface-container-low);
+    }
+    .hotspot-group.wrong .hotspot-circle {
+      fill: var(--error);
+      stroke: var(--surface-container-low);
+    }
+    .hotspot-text {
+      font-family: var(--font-label);
+      font-size: 13px;
+      font-weight: 800;
+      fill: var(--on-surface);
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .hotspot-group.selected .hotspot-text,
+    .hotspot-group.correct .hotspot-text,
+    .hotspot-group.wrong .hotspot-text {
+      fill: var(--on-primary);
+    }
+
+    .svg-label-chip {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 700;
+      fill: var(--on-surface);
+    }
+    .svg-label-chip-light {
+      fill: var(--on-primary);
+    }
+
+    /* Matching Board (Activity 2) */
+    .match-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .match-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 54px;
+      width: 100%;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      text-align: left;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+
+    .match-item:hover:not(:disabled) {
+      transform: var(--pop-scale);
+      border-color: var(--secondary);
+      box-shadow: var(--shadow-grape);
+    }
+    .match-item.active-pick {
+      border-color: var(--primary);
+      background: var(--surface-container);
+      box-shadow: var(--shadow-pink);
+    }
+    .match-item.matched {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive);
+      cursor: default;
+    }
+    .match-item.wrong-flash {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    /* Choice buttons (Activity 3 & 4) */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .choice-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 56px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      text-align: left;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sky);
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  box-shadow var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .choice-btn:hover:not(:disabled) {
+      transform: var(--lift);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+    .choice-btn.is-correct {
+      border-color: var(--positive);
+      background: var(--positive-bg);
+      color: var(--positive);
+      box-shadow: var(--shadow-positive);
+    }
+    .choice-btn.is-wrong {
+      border-color: var(--error);
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .choice-btn:disabled { cursor: default; }
+
+    /* Feedback Box */
+    .feedback-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+    }
+    .feedback-box.ok {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .feedback-box.ko {
+      background: var(--error-bg);
+      color: var(--error);
+    }
+    .feedback-desc {
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    /* Carte mentale chips */
+    .mindmap-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .term-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline-variant);
+      background: var(--surface-container-low);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform var(--dur-short) var(--ease-bounce),
+                  background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+    .term-chip:hover {
+      transform: var(--pop-scale);
+      border-color: var(--primary);
+    }
+    .term-chip.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      box-shadow: var(--shadow-pink);
+    }
+
+    /* Dashboard KPIs & Table */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-pink);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-card:nth-child(3n+2) { box-shadow: var(--shadow-sky); }
+    .kpi-card:nth-child(3n+3) { box-shadow: var(--shadow-grape); }
+
+    .kpi-value {
+      font-size: clamp(1.8rem, 1.4rem + 1.1vw, 2.4rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+    }
+    .kpi-value.accent { color: var(--primary); }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .toolbar-filters {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+      flex: 1 1 400px;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--rounded);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      background: var(--surface-container);
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    thead th:first-child { border-radius: var(--rounded) 0 0 var(--rounded); }
+    thead th:last-child { border-radius: 0 var(--rounded) var(--rounded) 0; }
+
+    tbody td {
+      padding: var(--space-md);
+      vertical-align: middle;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+
+    /* Lollipop Mastery Chart */
+    .lollipop-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .lollipop-row {
+      display: grid;
+      grid-template-columns: 135px minmax(0, 1fr) 52px;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .lollipop-track {
+      position: relative;
+      height: 12px;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: visible;
+    }
+
+    .lollipop-bar {
+      height: 100%;
+      border-radius: var(--rounded-full);
+      background: var(--data-3);
+      transition: width var(--dur-long) var(--ease-bounce);
+    }
+    .lollipop-bar.high { background: var(--positive); }
+    .lollipop-bar.mid { background: var(--data-2); }
+    .lollipop-bar.low { background: var(--data-1); }
+
+    .lollipop-pct {
+      text-align: right;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.9rem;
+    }
+
+    /* Utility & Visibility */
+    .stack-md { display: flex; flex-direction: column; gap: var(--space-md); }
+    .stack-lg { display: flex; flex-direction: column; gap: var(--space-lg); }
+    .row-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+    .is-hidden { display: none !important; }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding: var(--space-xl);
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+    }
+
+    .session-detail-panel {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .source-footer {
+      text-align: left;
+      color: var(--on-surface-variant);
+      font-size: 0.85rem;
+      padding: var(--space-sm) var(--space-xs);
+    }
+
+    @media (max-width: 820px) {
+      .welcome-grid,
+      .map-shell,
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-sm); gap: var(--space-md); }
+      .hero-panel { padding: var(--space-lg); }
+      .app-header { padding: var(--space-md); }
+      .lollipop-row { grid-template-columns: 110px minmax(0, 1fr) 46px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="brand-block">
+        <span class="label-voice">Géographie interactive · 13 notions clés</span>
+        <h1 class="display">Explorateur des <em>Cours d'Eau</em></h1>
+        <p class="brand-sub">Maîtrise le vocabulaire hydrographique de la source jusqu'à l'embouchure.</p>
+      </div>
+
+      <div class="header-controls">
+        <div id="active-player-pill" class="player-pill is-hidden" aria-live="polite">
+          <i data-lucide="user-check" width="18" height="18" aria-hidden="true"></i>
+          <span id="header-player-name"></span>
+          <span id="header-player-score"></span>
+        </div>
+
+        <nav class="segmented" aria-label="Modes de l'application">
+          <button type="button" id="nav-play" class="seg-btn active" onclick="switchView('play')">
+            <i data-lucide="gamepad-2" width="17" height="17" aria-hidden="true"></i>
+            <span>Jouer</span>
+          </button>
+          <button type="button" id="nav-mindmap" class="seg-btn" onclick="switchView('mindmap')">
+            <i data-lucide="map" width="17" height="17" aria-hidden="true"></i>
+            <span>Carte mentale</span>
+          </button>
+          <button type="button" id="nav-teacher" class="seg-btn" onclick="switchView('teacher')">
+            <i data-lucide="bar-chart-3" width="17" height="17" aria-hidden="true"></i>
+            <span>Suivi enseignant / parent</span>
+            <span id="nav-count-badge" class="badge">0</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN VIEW 1: PLAY (WELCOME / ACTIVITIES / SUMMARY) -->
+    <main id="view-play" class="stack-lg">
+      <!-- 1A: WELCOME SCREEN (NAME ENTRY REQUIRED) -->
+      <section id="screen-welcome" class="hero-panel">
+        <div class="welcome-grid">
+          <div class="stack-md">
+            <span class="badge">
+              <i data-lucide="compass" width="16" height="16" aria-hidden="true"></i>
+              Défi hydrographie · Noté sur 20
+            </span>
+            <h2>Entre ton prénom pour démarrer l'expédition</h2>
+            <p>
+              Tu vas relever <strong>4 épreuves interactives</strong> autour d'une rivière : repérer des endroits sur le schéma, associer des mots, démasquer les pièges du Vrai ou Faux et résoudre les énigmes du géographe. Ton score sera enregistré dans le tableau de suivi.
+            </p>
+
+            <form id="start-form" onsubmit="handleStartGame(event)" novalidate>
+              <div class="name-form-row">
+                <div class="field-group">
+                  <label for="player-name-input" class="field-label">Prénom ou pseudo du joueur (obligatoire)</label>
+                  <input
+                    id="player-name-input"
+                    class="input-pill"
+                    type="text"
+                    maxlength="32"
+                    autocomplete="given-name"
+                    placeholder="Ex. : Camille, Léo, Classe CM2…"
+                    oninput="clearNameError()"
+                  >
+                </div>
+                <button type="submit" class="btn btn-primary">
+                  <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+                  <span>Commencer l'aventure</span>
+                </button>
+              </div>
+              <div id="name-error-msg" class="inline-msg" role="alert" aria-live="polite"></div>
+            </form>
+
+            <div id="recent-players-wrap" class="quick-players is-hidden">
+              <span class="label-voice">Joueurs récents :</span>
+              <div id="recent-players-list" class="row-wrap"></div>
+            </div>
+          </div>
+
+          <div class="stack-md">
+            <div class="svg-frame" aria-hidden="true">
+              <!-- Compact decorative preview of the river basin -->
+              <svg class="river-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">
+                <rect x="0" y="0" width="800" height="480" fill="var(--map-land)" />
+                <path d="M0 160 Q220 90 480 120 T800 170 L800 480 L0 480 Z" fill="var(--map-valley)" />
+                <path d="M675 0 L800 0 L800 480 L640 480 C680 390 660 280 650 220 C642 150 660 70 675 0 Z" fill="var(--map-water-deep)" />
+                <path d="M640 165 C665 205 660 350 640 480 L670 480 C690 350 688 205 668 165 Z" fill="var(--map-sand)" opacity="0.55" />
+                <polygon points="0,180 90,40 185,180" fill="var(--map-mountain)" />
+                <polygon points="85,180 170,65 250,180" fill="var(--map-mountain-shade)" />
+                <polygon points="90,40 62,84 90,74 118,84" fill="var(--map-snow)" />
+                <polygon points="170,65 148,98 170,90 192,98" fill="var(--map-snow)" />
+                <!-- Main river -->
+                <path d="M115,105 C175,125 225,180 310,210 C385,235 395,140 445,165 C490,188 475,245 555,248 C610,250 645,260 695,295" fill="none" stroke="var(--map-water)" stroke-width="22" stroke-linecap="round" />
+                <!-- Estuary flare -->
+                <path d="M585,245 C630,248 665,242 705,220 L710,365 C665,315 628,275 585,262 Z" fill="var(--map-water)" />
+                <!-- Tributary river + small stream -->
+                <path d="M85,240 C125,270 155,305 185,310 C245,320 275,255 310,210" fill="none" stroke="var(--map-water)" stroke-width="11" stroke-linecap="round" />
+                <path d="M40,210 C58,225 72,235 85,240" fill="none" stroke="var(--map-water)" stroke-width="6" stroke-linecap="round" />
+                <!-- Trees -->
+                <circle cx="280" cy="130" r="16" fill="var(--map-tree)" />
+                <circle cx="298" cy="138" r="13" fill="var(--map-tree-dark)" />
+                <circle cx="515" cy="135" r="15" fill="var(--map-tree)" />
+                <circle cx="345" cy="340" r="17" fill="var(--map-tree)" />
+                <circle cx="366" cy="348" r="13" fill="var(--map-tree-dark)" />
+              </svg>
+            </div>
+            <div class="activity-preview-grid">
+              <div class="preview-mini-card">
+                <span class="label-voice">Épreuve 1 · 5 pts</span>
+                <h3>Schéma interactif</h3>
+                <p>Clique au bon endroit sur la carte du cours d'eau.</p>
+              </div>
+              <div class="preview-mini-card">
+                <span class="label-voice">Épreuve 2 · 5 pts</span>
+                <h3>Mots &amp; définitions</h3>
+                <p>Relie chaque terme hydrographique à son sens exact.</p>
+              </div>
+              <div class="preview-mini-card">
+                <span class="label-voice">Épreuve 3 · 5 pts</span>
+                <h3>Vrai ou Faux ?</h3>
+                <p>Déjoue les pièges sur le courant, les rives et l'érosion.</p>
+              </div>
+              <div class="preview-mini-card">
+                <span class="label-voice">Épreuve 4 · 5 pts</span>
+                <h3>Énigmes du géographe</h3>
+                <p>Trouve le mot mystère à partir d'indices concrets.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1B: ACTIVE GAME WORKSPACE -->
+      <section id="screen-game" class="stack-lg is-hidden">
+        <!-- Progress Banner -->
+        <div class="card card-sky stack-md">
+          <div class="progress-header">
+            <div class="row-wrap">
+              <span id="game-activity-badge" class="badge">Épreuve 1 / 4</span>
+              <h2 id="game-activity-title">Repérage sur le schéma</h2>
+            </div>
+            <div class="row-wrap">
+              <span class="tag">
+                <i data-lucide="star" width="15" height="15" aria-hidden="true"></i>
+                <span id="live-score-label">Score : 0 / 20</span>
+              </span>
+              <button type="button" class="btn btn-quiet" onclick="returnToWelcome()">
+                <i data-lucide="log-out" width="16" height="16" aria-hidden="true"></i>
+                <span>Changer de joueur</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="game-progress-bar">
+            <div id="game-progress-fill" class="progress-fill"></div>
+          </div>
+
+          <div class="step-dots" id="step-dots">
+            <span class="step-pill current" data-step="0">1. Schéma</span>
+            <span class="step-pill" data-step="1">2. Associations</span>
+            <span class="step-pill" data-step="2">3. Vrai / Faux</span>
+            <span class="step-pill" data-step="3">4. Énigmes</span>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 1: INTERACTIVE MAP CLICK -->
+        <div id="act-map" class="card stack-lg is-hidden">
+          <div class="map-shell">
+            <div class="svg-frame">
+              <svg id="game-river-svg" class="river-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schéma interactif d'un bassin hydrographique">
+                <rect x="0" y="0" width="800" height="480" fill="var(--map-land)" />
+                <path d="M0 155 Q220 90 480 120 T800 170 L800 480 L0 480 Z" fill="var(--map-valley)" />
+                <!-- Sea / Ocean -->
+                <path d="M685 0 L800 0 L800 480 L650 480 C688 390 670 285 660 225 C652 150 672 70 685 0 Z" fill="var(--map-water-deep)" />
+                <text x="742" y="100" class="svg-label-chip svg-label-chip-light" text-anchor="middle">MER / OCÉAN</text>
+                <!-- Coastline sand -->
+                <path d="M652 165 C674 205 668 350 648 480 L674 480 C694 350 692 205 674 165 Z" fill="var(--map-sand)" opacity="0.6" />
+                <!-- Mountains -->
+                <polygon points="0,180 92,38 188,180" fill="var(--map-mountain)" />
+                <polygon points="88,180 172,62 252,180" fill="var(--map-mountain-shade)" />
+                <polygon points="92,38 64,82 92,72 120,82" fill="var(--map-snow)" />
+                <polygon points="172,62 150,96 172,88 194,96" fill="var(--map-snow)" />
+                <!-- Main river -->
+                <path d="M115,100 C175,124 225,178 310,210 C385,235 395,140 445,165 C490,188 480,248 560,248 C615,248 650,262 715,295" fill="none" stroke="var(--map-water)" stroke-width="24" stroke-linecap="round" />
+                <!-- Estuary flare -->
+                <path d="M590,244 C638,248 674,238 720,215 L725,375 C678,325 636,276 590,262 Z" fill="var(--map-water)" />
+                <!-- Tributary river + small stream -->
+                <path d="M88,245 C128,275 155,310 185,315 C245,325 275,258 310,210" fill="none" stroke="var(--map-water)" stroke-width="11" stroke-linecap="round" />
+                <path d="M40,212 C58,228 74,238 88,245" fill="none" stroke="var(--map-water)" stroke-width="5.5" stroke-linecap="round" />
+                <!-- Current flow direction arrow -->
+                <path d="M350,206 L390,196" fill="none" stroke="var(--map-water-foam)" stroke-width="3.5" stroke-linecap="round" />
+                <polygon points="396,194 384,191 387,202" fill="var(--map-water-foam)" />
+                <path d="M518,222 L554,236" fill="none" stroke="var(--map-water-foam)" stroke-width="3.5" stroke-linecap="round" />
+                <polygon points="560,238 548,239 552,229" fill="var(--map-water-foam)" />
+                <text x="548" y="176" class="svg-label-chip" text-anchor="middle">Sens du courant →</text>
+                <!-- Trees -->
+                <circle cx="275" cy="135" r="15" fill="var(--map-tree)" />
+                <circle cx="293" cy="142" r="12" fill="var(--map-tree-dark)" />
+                <circle cx="520" cy="138" r="14" fill="var(--map-tree)" />
+                <circle cx="348" cy="340" r="16" fill="var(--map-tree)" />
+                <circle cx="368" cy="348" r="12" fill="var(--map-tree-dark)" />
+                <!-- Hotspots injected by JS -->
+                <g id="game-hotspots-layer"></g>
+              </svg>
+            </div>
+
+            <div class="stack-md">
+              <div class="row-wrap">
+                <span id="map-q-counter" class="tag">Question 1 / 5</span>
+              </div>
+              <h3 id="map-q-prompt">Clique sur la pastille correspondante sur le schéma.</h3>
+              <p id="map-q-hint" class="brand-sub"></p>
+
+              <div id="map-feedback" class="feedback-box is-hidden" aria-live="polite">
+                <strong id="map-feedback-title"></strong>
+                <span id="map-feedback-desc" class="feedback-desc"></span>
+              </div>
+
+              <div class="row-wrap">
+                <button type="button" id="map-next-btn" class="btn btn-primary is-hidden" onclick="nextMapQuestion()">
+                  <span>Question suivante</span>
+                  <i data-lucide="arrow-right" width="18" height="18" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 2: MATCHING WORDS & DEFINITIONS -->
+        <div id="act-match" class="card card-grape stack-lg is-hidden">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <div class="stack-md" style="gap: var(--space-xs);">
+              <h3>Associe chaque mot à sa définition</h3>
+              <p class="brand-sub">Clique d'abord sur un <strong>mot</strong> à gauche, puis sur sa <strong>définition</strong> à droite.</p>
+            </div>
+            <span id="match-progress-tag" class="tag">0 / 5 paires</span>
+          </div>
+
+          <div class="match-grid">
+            <div id="match-terms-col" class="match-col" role="group" aria-label="Mots de vocabulaire"></div>
+            <div id="match-defs-col" class="match-col" role="group" aria-label="Définitions"></div>
+          </div>
+
+          <div id="match-feedback" class="feedback-box is-hidden" aria-live="polite">
+            <strong id="match-feedback-title"></strong>
+            <span id="match-feedback-desc" class="feedback-desc"></span>
+          </div>
+
+          <div class="row-wrap">
+            <button type="button" id="match-next-btn" class="btn btn-primary is-hidden" onclick="advanceActivity()">
+              <span>Passer à l'épreuve 3</span>
+              <i data-lucide="arrow-right" width="18" height="18" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 3: TRUE OR FALSE -->
+        <div id="act-tf" class="card stack-lg is-hidden">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <span id="tf-q-counter" class="tag">Affirmation 1 / 5</span>
+            <span class="label-voice">Lis bien chaque phrase avant de répondre</span>
+          </div>
+
+          <h3 id="tf-statement" style="font-size: var(--headline-size);"></h3>
+
+          <div class="choice-grid">
+            <button type="button" id="tf-btn-true" class="choice-btn" onclick="answerTrueFalse(true)">
+              <span>Vrai</span>
+              <i data-lucide="check-circle-2" width="22" height="22" aria-hidden="true"></i>
+            </button>
+            <button type="button" id="tf-btn-false" class="choice-btn" onclick="answerTrueFalse(false)">
+              <span>Faux</span>
+              <i data-lucide="x-circle" width="22" height="22" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div id="tf-feedback" class="feedback-box is-hidden" aria-live="polite">
+            <strong id="tf-feedback-title"></strong>
+            <span id="tf-feedback-desc" class="feedback-desc"></span>
+          </div>
+
+          <div class="row-wrap">
+            <button type="button" id="tf-next-btn" class="btn btn-primary is-hidden" onclick="nextTfQuestion()">
+              <span>Affirmation suivante</span>
+              <i data-lucide="arrow-right" width="18" height="18" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ACTIVITY 4: RIDDLES / MULTIPLE CHOICE -->
+        <div id="act-quiz" class="card card-sky stack-lg is-hidden">
+          <div class="row-wrap" style="justify-content: space-between;">
+            <span id="quiz-q-counter" class="tag">Énigme 1 / 5</span>
+            <span class="label-voice">Choisis la bonne réponse</span>
+          </div>
+
+          <h3 id="quiz-question" style="font-size: var(--headline-size);"></h3>
+
+          <div id="quiz-options" class="choice-grid"></div>
+
+          <div id="quiz-feedback" class="feedback-box is-hidden" aria-live="polite">
+            <strong id="quiz-feedback-title"></strong>
+            <span id="quiz-feedback-desc" class="feedback-desc"></span>
+          </div>
+
+          <div class="row-wrap">
+            <button type="button" id="quiz-next-btn" class="btn btn-primary is-hidden" onclick="nextQuizQuestion()">
+              <span>Énigme suivante</span>
+              <i data-lucide="arrow-right" width="18" height="18" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1C: END OF GAME SUMMARY SCREEN -->
+      <section id="screen-summary" class="hero-panel stack-lg is-hidden">
+        <div class="row-wrap" style="justify-content: space-between;">
+          <div class="stack-md" style="gap: var(--space-xs);">
+            <span id="summary-badge" class="badge">Partie terminée !</span>
+            <h2 id="summary-title">Bravo !</h2>
+            <p id="summary-subtitle" class="brand-sub"></p>
+          </div>
+          <div class="kpi-card" style="min-width: 190px; align-items: flex-start;">
+            <span class="label-voice">Score final</span>
+            <span id="summary-score-value" class="kpi-value accent">0 / 20</span>
+            <span id="summary-pct-label" class="brand-sub">0 % de réussite</span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="summary-breakdown-grid"></div>
+
+        <div id="summary-review-box" class="session-detail-panel"></div>
+
+        <div class="row-wrap">
+          <button type="button" class="btn btn-primary" onclick="replaySamePlayer()">
+            <i data-lucide="rotate-ccw" width="18" height="18" aria-hidden="true"></i>
+            <span>Rejouer</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="returnToWelcome()">
+            <i data-lucide="user-plus" width="18" height="18" aria-hidden="true"></i>
+            <span>Nouveau joueur</span>
+          </button>
+          <button type="button" class="btn btn-outline" onclick="switchView('teacher')">
+            <i data-lucide="bar-chart-3" width="18" height="18" aria-hidden="true"></i>
+            <span>Voir le tableau de suivi</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- MAIN VIEW 2: INTERACTIVE MIND MAP (STUDY / REFERENCE) -->
+    <section id="view-mindmap" class="card stack-lg is-hidden">
+      <div class="row-wrap" style="justify-content: space-between;">
+        <div class="stack-md" style="gap: var(--space-xs);">
+          <span class="label-voice">Révision interactive · 13 mots</span>
+          <h2>Carte mentale du vocabulaire hydrographique</h2>
+          <p class="brand-sub">Sélectionne un mot ci-dessous ou clique sur un numéro de la carte pour découvrir sa définition et le situer dans le paysage.</p>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="switchView('play')">
+          <i data-lucide="gamepad-2" width="18" height="18" aria-hidden="true"></i>
+          <span>Aller jouer</span>
+        </button>
+      </div>
+
+      <div id="mindmap-chips-list" class="mindmap-chips" role="group" aria-label="Les 13 mots du vocabulaire hydrographique"></div>
+
+      <div class="map-shell">
+        <div class="svg-frame">
+          <svg id="mindmap-river-svg" class="river-svg" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Carte mentale interactive d'un bassin hydrographique">
+            <rect x="0" y="0" width="800" height="480" fill="var(--map-land)" />
+            <path d="M0 155 Q220 90 480 120 T800 170 L800 480 L0 480 Z" fill="var(--map-valley)" />
+            <path d="M685 0 L800 0 L800 480 L650 480 C688 390 670 285 660 225 C652 150 672 70 685 0 Z" fill="var(--map-water-deep)" />
+            <text x="742" y="100" class="svg-label-chip svg-label-chip-light" text-anchor="middle">MER / OCÉAN</text>
+            <path d="M652 165 C674 205 668 350 648 480 L674 480 C694 350 692 205 674 165 Z" fill="var(--map-sand)" opacity="0.6" />
+            <polygon points="0,180 92,38 188,180" fill="var(--map-mountain)" />
+            <polygon points="88,180 172,62 252,180" fill="var(--map-mountain-shade)" />
+            <polygon points="92,38 64,82 92,72 120,82" fill="var(--map-snow)" />
+            <polygon points="172,62 150,96 172,88 194,96" fill="var(--map-snow)" />
+            <path d="M115,100 C175,124 225,178 310,210 C385,235 395,140 445,165 C490,188 480,248 560,248 C615,248 650,262 715,295" fill="none" stroke="var(--map-water)" stroke-width="24" stroke-linecap="round" />
+            <path d="M590,244 C638,248 674,238 720,215 L725,375 C678,325 636,276 590,262 Z" fill="var(--map-water)" />
+            <path d="M88,245 C128,275 155,310 185,315 C245,325 275,258 310,210" fill="none" stroke="var(--map-water)" stroke-width="11" stroke-linecap="round" />
+            <path d="M40,212 C58,228 74,238 88,245" fill="none" stroke="var(--map-water)" stroke-width="5.5" stroke-linecap="round" />
+            <path d="M350,206 L390,196" fill="none" stroke="var(--map-water-foam)" stroke-width="3.5" stroke-linecap="round" />
+            <polygon points="396,194 384,191 387,202" fill="var(--map-water-foam)" />
+            <text x="548" y="176" class="svg-label-chip" text-anchor="middle">Sens du courant →</text>
+            <circle cx="275" cy="135" r="15" fill="var(--map-tree)" />
+            <circle cx="293" cy="142" r="12" fill="var(--map-tree-dark)" />
+            <circle cx="520" cy="138" r="14" fill="var(--map-tree)" />
+            <circle cx="348" cy="340" r="16" fill="var(--map-tree)" />
+            <circle cx="368" cy="348" r="12" fill="var(--map-tree-dark)" />
+            <g id="mindmap-hotspots-layer"></g>
+          </svg>
+        </div>
+
+        <div id="mindmap-detail-card" class="session-detail-panel" aria-live="polite">
+          <span id="mindmap-term-num" class="badge">Notion n°1</span>
+          <h3 id="mindmap-term-title" style="font-size: var(--headline-size);">La source</h3>
+          <p id="mindmap-term-def"></p>
+          <div class="feedback-box" style="background: var(--surface-container-low);">
+            <span class="label-voice">Astuce pour retenir</span>
+            <span id="mindmap-term-tip" class="feedback-desc"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN VIEW 3: TEACHER / PARENT TRACKING DASHBOARD -->
+    <section id="view-teacher" class="stack-lg is-hidden">
+      <!-- KPI Row -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="label-voice">Joueurs distincts</span>
+          <span id="kpi-players" class="kpi-value">0</span>
+          <span class="brand-sub">Prénoms enregistrés</span>
+        </div>
+        <div class="kpi-card">
+          <span class="label-voice">Parties terminées</span>
+          <span id="kpi-sessions" class="kpi-value">0</span>
+          <span class="brand-sub">Sessions sauvegardées</span>
+        </div>
+        <div class="kpi-card">
+          <span class="label-voice">Moyenne générale</span>
+          <span id="kpi-avg" class="kpi-value accent">—</span>
+          <span class="brand-sub">Sur 20 points</span>
+        </div>
+        <div class="kpi-card">
+          <span class="label-voice">Meilleur score</span>
+          <span id="kpi-best" class="kpi-value">—</span>
+          <span id="kpi-best-player" class="brand-sub">Aucune partie</span>
+        </div>
+      </div>
+
+      <!-- Empty State (when 0 sessions) -->
+      <div id="teacher-empty-state" class="card empty-state">
+        <span class="badge">Suivi pédagogique prêt</span>
+        <h2>Aucun résultat enregistré pour le moment</h2>
+        <p>
+          Dès qu'un élève ou un enfant saisit son prénom et termine les 4 épreuves du jeu, son score détaillé (sur 20, par activité et par notion) apparaît automatiquement dans ce tableau de suivi.
+        </p>
+        <button type="button" class="btn btn-primary" onclick="switchView('play')">
+          <i data-lucide="play" width="18" height="18" aria-hidden="true"></i>
+          <span>Lancer une première partie</span>
+        </button>
+      </div>
+
+      <!-- Populated Dashboard Panels -->
+      <div id="teacher-populated" class="stack-lg is-hidden">
+        <!-- Results Table Card -->
+        <div class="card stack-lg">
+          <div class="toolbar-row">
+            <div class="toolbar-filters">
+              <div class="field-group" style="min-width: 210px; flex: 1 1 220px;">
+                <label for="filter-search" class="field-label">Rechercher un joueur</label>
+                <input id="filter-search" class="input-pill" type="search" placeholder="Prénom de l'enfant…" oninput="renderTeacherDashboard()">
+              </div>
+
+              <div class="field-group">
+                <label for="filter-level" class="field-label">Niveau</label>
+                <select id="filter-level" class="select-pill" onchange="renderTeacherDashboard()">
+                  <option value="all">Tous les résultats</option>
+                  <option value="high">Acquis (16–20 / 20)</option>
+                  <option value="mid">En progrès (12–15 / 20)</option>
+                  <option value="low">À renforcer (&lt; 12 / 20)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="filter-sort" class="field-label">Trier par</label>
+                <select id="filter-sort" class="select-pill" onchange="renderTeacherDashboard()">
+                  <option value="newest">Plus récent</option>
+                  <option value="score_desc">Meilleur score</option>
+                  <option value="score_asc">Score croissant</option>
+                  <option value="name_asc">Prénom (A–Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="toolbar-actions">
+              <button type="button" class="btn btn-secondary" onclick="exportResultsCsv()">
+                <i data-lucide="download" width="17" height="17" aria-hidden="true"></i>
+                <span>Exporter CSV</span>
+              </button>
+              <button type="button" id="btn-clear-all" class="btn btn-danger-outline" data-armed="false" onclick="clearAllResults(this)">
+                <i data-lucide="trash-2" width="17" height="17" aria-hidden="true"></i>
+                <span>Tout effacer</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Joueur</th>
+                  <th>Date</th>
+                  <th>Score</th>
+                  <th>Schéma</th>
+                  <th>Mots</th>
+                  <th>Vrai/Faux</th>
+                  <th>Énigmes</th>
+                  <th>Notions à revoir</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-table-body"></tbody>
+            </table>
+          </div>
+
+          <div id="teacher-no-match" class="empty-state is-hidden">
+            <p>Aucun joueur ne correspond à ces filtres.</p>
+            <button type="button" class="btn btn-outline" onclick="resetTeacherFilters()">Réinitialiser les filtres</button>
+          </div>
+
+          <!-- Selected Session Detail Panel -->
+          <div id="teacher-session-detail" class="session-detail-panel is-hidden"></div>
+        </div>
+
+        <!-- Vocabulary Mastery Chart Card -->
+        <div class="card card-sky stack-md">
+          <div class="stack-md" style="gap: var(--space-xs);">
+            <span class="label-voice">Analyse par notion</span>
+            <h3>Taux de réussite par mot du vocabulaire hydrographique</h3>
+            <p class="brand-sub">Permet d'identifier rapidement les notions bien acquises et celles à retravailler en classe ou à la maison.</p>
+          </div>
+          <div id="mastery-lollipop-list" class="lollipop-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      Contenu pédagogique fondé sur les fiches de géographie scolaire : carte mentale et exercices sur le vocabulaire hydrographique (la source, le confluent, l'affluent, l'embouchure, l'amont, l'aval, les rives, le méandre, l'estuaire, le fleuve, la rivière et le ruisseau).
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =====================================================================
+       1. DONNÉES PÉDAGOGIQUES (13 notions + 4 épreuves = 20 points)
+       ===================================================================== */
+    const VOCAB_TERMS = [
+      {
+        id: `source`,
+        num: 1,
+        label: `La source`,
+        x: 115,
+        y: 100,
+        def: `Point de départ d'un cours d'eau, là où l'eau émerge naturellement du sol (souvent en altitude).`,
+        tip: `C'est tout au début du voyage de l'eau, dans les montagnes ou les collines.`
+      },
+      {
+        id: `amont`,
+        num: 2,
+        label: `L'amont`,
+        x: 195,
+        y: 138,
+        def: `Partie d'un cours d'eau qui se trouve proche de la source (vers le haut).`,
+        tip: `Retiens « aMONT » comme « MONTagne » : c'est du côté où le cours d'eau prend sa source.`
+      },
+      {
+        id: `ruisseau`,
+        num: 3,
+        label: `Le ruisseau`,
+        x: 88,
+        y: 245,
+        def: `Petit cours d'eau peu large et peu profond qui alimente souvent une rivière.`,
+        tip: `C'est le plus petit des trois cours d'eau (ruisseau < rivière < fleuve).`
+      },
+      {
+        id: `riviere`,
+        num: 4,
+        label: `La rivière`,
+        x: 175,
+        y: 315,
+        def: `Cours d'eau moyennement important qui se jette dans un autre cours d'eau (un fleuve ou une autre rivière).`,
+        tip: `Contrairement au fleuve, la rivière ne se jette pas directement dans la mer.`
+      },
+      {
+        id: `affluent`,
+        num: 5,
+        label: `L'affluent`,
+        x: 248,
+        y: 268,
+        def: `Cours d'eau qui se jette dans un autre cours d'eau plus important.`,
+        tip: `Un affluent « afflue » (vient se jeter) dans un cours d'eau principal.`
+      },
+      {
+        id: `confluent`,
+        num: 6,
+        label: `Le confluent`,
+        x: 310,
+        y: 210,
+        def: `Lieu de rencontre et de croisement entre deux ou plusieurs cours d'eau.`,
+        tip: `« Con-fluent » signifie couler ensemble : c'est le point précis où les eaux se rejoignent.`
+      },
+      {
+        id: `meandre`,
+        num: 7,
+        label: `Le méandre`,
+        x: 430,
+        y: 175,
+        def: `Courbe ou boucle sinueuse formée progressivement par le passage du cours d'eau et l'érosion.`,
+        tip: `Les méandres se forment naturellement avec le temps, comme un serpent qui dessine des S.`
+      },
+      {
+        id: `rive_gauche`,
+        num: 8,
+        label: `La rive gauche`,
+        x: 430,
+        y: 105,
+        def: `Bord de terre situé à gauche du cours d'eau quand on regarde dans le sens du courant.`,
+        tip: `Place-toi mentalement dans une barque face à l'aval : ton bras gauche montre la rive gauche.`
+      },
+      {
+        id: `rive_droite`,
+        num: 9,
+        label: `La rive droite`,
+        x: 430,
+        y: 275,
+        def: `Bord de terre situé à droite du cours d'eau quand on regarde dans le sens du courant.`,
+        tip: `Place-toi face au sens du courant (vers la mer) : ton bras droit indique la rive droite.`
+      },
+      {
+        id: `fleuve`,
+        num: 10,
+        label: `Le fleuve`,
+        x: 525,
+        y: 215,
+        def: `Grand cours d'eau important, comptant de nombreux affluents, qui se jette dans la mer ou l'océan.`,
+        tip: `Le fleuve va jusqu'à la mer ou l'océan (ex. : la Seine, la Loire, la Meuse).`
+      },
+      {
+        id: `aval`,
+        num: 11,
+        label: `L'aval`,
+        x: 585,
+        y: 248,
+        def: `Partie du cours d'eau proche de l'embouchure (vers le bas, là où l'eau arrive).`,
+        tip: `« aVAL » comme « VALlée » : l'eau descend toujours de l'amont vers l'aval.`
+      },
+      {
+        id: `estuaire`,
+        num: 12,
+        label: `L'estuaire`,
+        x: 650,
+        y: 272,
+        def: `Endroit où le fleuve s'élargit en entonnoir avant de se jeter dans la mer.`,
+        tip: `Dans l'estuaire, le lit du fleuve devient très large et l'eau douce se mêle à l'eau salée.`
+      },
+      {
+        id: `embouchure`,
+        num: 13,
+        label: `L'embouchure`,
+        x: 720,
+        y: 295,
+        def: `Endroit où le fleuve se jette dans la mer ou l'océan (on parle de delta si elle forme plusieurs bras).`,
+        tip: `C'est la « bouche » finale du fleuve qui s'ouvre sur la mer ou l'océan.`
+      }
+    ];
+
+    const MAP_QUESTIONS = [
+      {
+        targetId: `source`,
+        prompt: `Clique sur la pastille qui indique LA SOURCE.`,
+        hint: `Indice : c'est le point de départ du cours d'eau dans la montagne.`,
+        explain: `La source (n°1) est le point d'émergence où l'eau sort du sol en altitude.`
+      },
+      {
+        targetId: `confluent`,
+        prompt: `Où se situe LE CONFLUENT sur ce schéma ?`,
+        hint: `Indice : cherche l'endroit où deux cours d'eau se rejoignent.`,
+        explain: `Le confluent (n°6) est le lieu de rencontre entre l'affluent et le cours d'eau principal.`
+      },
+      {
+        targetId: `meandre`,
+        prompt: `Repère UN MÉANDRE formé par le passage de l'eau.`,
+        hint: `Indice : c'est une grande courbe dessinée par la rivière dans la plaine.`,
+        explain: `Le méandre (n°7) est une boucle creusée naturellement par l'érosion.`
+      },
+      {
+        targetId: `rive_droite`,
+        prompt: `Clique sur LA RIVE DROITE du fleuve.`,
+        hint: `Indice : regarde dans le sens du courant (de la gauche vers la droite sur la carte).`,
+        explain: `En regardant vers l'aval (vers la droite de la carte), la rive droite (n°9) se trouve en bas du cours d'eau.`
+      },
+      {
+        targetId: `estuaire`,
+        prompt: `Montre L'ESTUAIRE avant l'arrivée dans la mer.`,
+        hint: `Indice : c'est la partie où le fleuve s'élargit beaucoup.`,
+        explain: `L'estuaire (n°12) est l'élargissement du fleuve juste avant qu'il ne se jette dans la mer.`
+      }
+    ];
+
+    const MATCH_PAIRS = [
+      {
+        termId: `fleuve`,
+        term: `Fleuve`,
+        def: `Grand cours d'eau qui se jette dans la mer ou l'océan.`
+      },
+      {
+        termId: `riviere`,
+        term: `Rivière`,
+        def: `Cours d'eau moyen qui se jette dans un autre cours d'eau.`
+      },
+      {
+        termId: `ruisseau`,
+        term: `Ruisseau`,
+        def: `Petit cours d'eau étroit et peu profond.`
+      },
+      {
+        termId: `affluent`,
+        term: `Affluent`,
+        def: `Cours d'eau qui vient se jeter dans un autre plus important.`
+      },
+      {
+        termId: `embouchure`,
+        term: `Embouchure`,
+        def: `Endroit où le fleuve se jette dans la mer (delta s'il y a plusieurs bras).`
+      }
+    ];
+
+    const TF_QUESTIONS = [
+      {
+        termId: `aval`,
+        statement: `« Aval » est le contraire de « amont ».`,
+        answer: true,
+        explain: `Vrai ! L'amont est la partie proche de la source, tandis que l'aval est proche de l'embouchure.`
+      },
+      {
+        termId: `amont`,
+        statement: `C'est le vent qui donne le sens du courant d'un cours d'eau.`,
+        answer: false,
+        explain: `Faux ! L'eau s'écoule toujours de haut en bas (de l'amont vers l'aval) à cause de la pente.`
+      },
+      {
+        termId: `rive_gauche`,
+        statement: `Pour trouver la rive gauche, tu dois regarder dans le sens du courant.`,
+        answer: true,
+        explain: `Vrai ! En regardant dans le sens du courant (vers la mer), la rive gauche est à ta gauche.`
+      },
+      {
+        termId: `meandre`,
+        statement: `Les méandres sont des courbes creusées artificiellement par les hommes.`,
+        answer: false,
+        explain: `Faux ! Les méandres se forment naturellement et progressivement à cause du passage de l'eau et de l'érosion.`
+      },
+      {
+        termId: `ruisseau`,
+        statement: `Un ruisseau est plus grand qu'un fleuve.`,
+        answer: false,
+        explain: `Faux ! Le ruisseau est un petit cours d'eau, alors que le fleuve est un grand cours d'eau qui va jusqu'à la mer.`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        termId: `riviere`,
+        question: `Je suis un cours d'eau moyennement important qui se jette dans un fleuve. Qui suis-je ?`,
+        options: [`Une rivière`, `Un fleuve`, `Un océan`, `Une source`],
+        correctIdx: 0,
+        explain: `Une rivière se jette dans un autre cours d'eau, tandis que le fleuve se jette dans la mer.`
+      },
+      {
+        termId: `aval`,
+        question: `Par rapport à la source, où se trouve toujours la mer ?`,
+        options: [`En aval`, `En amont`, `Au confluent`, `Dans un ruisseau`],
+        correctIdx: 0,
+        explain: `L'eau coule de la source (amont) vers la mer (aval). La mer est donc en aval de la source.`
+      },
+      {
+        termId: `rive_gauche`,
+        question: `Tu descends un fleuve en kayak face à la mer. Tu aperçois un héron du côté de ton bras gauche. Sur quelle rive est-il ?`,
+        options: [`La rive gauche`, `La rive droite`, `L'estuaire`, `L'amont`],
+        correctIdx: 0,
+        explain: `Tu regardes dans le sens du courant (vers la mer), donc le côté gauche correspond bien à la rive gauche.`
+      },
+      {
+        termId: `embouchure`,
+        question: `Comment appelle-t-on une embouchure qui se divise en plusieurs bras avant d'entrer dans la mer ?`,
+        options: [`Un delta`, `Un méandre`, `Un affluent`, `Une source`],
+        correctIdx: 0,
+        explain: `Une embouchure à plusieurs bras s'appelle un delta (en forme de triangle, comme la lettre grecque Δ).`
+      },
+      {
+        termId: `fleuve`,
+        question: `La Seine reçoit l'eau de plusieurs rivières puis se jette dans la Manche (la mer). C'est donc…`,
+        options: [`Un fleuve`, `Un ruisseau`, `Un confluent`, `Un méandre`],
+        correctIdx: 0,
+        explain: `Tout grand cours d'eau qui se jette dans la mer ou l'océan est un fleuve.`
+      }
+    ];
+
+    /* =====================================================================
+       2. ÉTAT DE L'APPLICATION & PERSISTANCE
+       ===================================================================== */
+    let appState = {
+      sessions: []
+    };
+
+    let currentSession = null;
+    let currentView = `play`;
+    let selectedDetailId = null;
+
+    // État interne des activités en cours
+    let mapIndex = 0;
+    let mapAnswered = false;
+    let selectedMatchTermId = null;
+    let matchedTermIds = [];
+    let matchFirstTryErrors = {};
+    let tfIndex = 0;
+    let tfAnswered = false;
+    let quizIndex = 0;
+    let quizAnswered = false;
+    let shuffledDefs = [];
+    let selectedMindmapId = `source`;
+
+    /* =====================================================================
+       3. INITIALISATION ET SHIM NOTEBOOKLM
+       ===================================================================== */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const loaded = await window.notebookAppApi.getAppState();
+          if (loaded && Array.isArray(loaded.sessions)) {
+            appState = loaded;
+          }
+        }
+      } catch (err) {
+        // Repli silencieux si hors environnement hôte
+      }
+
+      renderMindmap();
+      renderRecentPlayers();
+      updateHeaderBadges();
+      renderTeacherDashboard();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    async function persistAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignorer l'erreur de persistance hors hôte
+      }
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    function getTermById(id) {
+      return VOCAB_TERMS.find(function (t) { return t.id === id; }) || VOCAB_TERMS[0];
+    }
+
+    /* =====================================================================
+       4. NAVIGATION ENTRE VUES
+       ===================================================================== */
+    function switchView(view) {
+      currentView = view;
+      const views = [`play`, `mindmap`, `teacher`];
+      views.forEach(function (v) {
+        const panel = document.getElementById(`view-` + v);
+        const btn = document.getElementById(`nav-` + v);
+        if (panel) panel.classList.toggle(`is-hidden`, v !== view);
+        if (btn) btn.classList.toggle(`active`, v === view);
+      });
+
+      if (view === `teacher`) {
+        renderTeacherDashboard();
+      }
+      if (view === `mindmap`) {
+        renderMindmap();
+      }
+      refreshIcons();
+    }
+
+    function updateHeaderBadges() {
+      const countBadge = document.getElementById(`nav-count-badge`);
+      if (countBadge) {
+        countBadge.textContent = String(appState.sessions.length);
+      }
+
+      const playerPill = document.getElementById(`active-player-pill`);
+      const nameEl = document.getElementById(`header-player-name`);
+      const scoreEl = document.getElementById(`header-player-score`);
+      if (playerPill && nameEl && scoreEl) {
+        if (currentSession) {
+          playerPill.classList.remove(`is-hidden`);
+          nameEl.textContent = currentSession.playerName;
+          scoreEl.textContent = `· ${currentSession.totalScore} / 20`;
+        } else {
+          playerPill.classList.add(`is-hidden`);
+        }
+      }
+    }
+
+    /* =====================================================================
+       5. ÉCRAN D'ACCUEIL & DÉMARRAGE
+       ===================================================================== */
+    function renderRecentPlayers() {
+      const wrap = document.getElementById(`recent-players-wrap`);
+      const list = document.getElementById(`recent-players-list`);
+      if (!wrap || !list) return;
+
+      const uniqueNames = [];
+      for (let i = appState.sessions.length - 1; i >= 0; i--) {
+        const name = appState.sessions[i].playerName;
+        if (name && !uniqueNames.includes(name)) {
+          uniqueNames.push(name);
+        }
+        if (uniqueNames.length >= 5) break;
+      }
+
+      if (uniqueNames.length === 0) {
+        wrap.classList.add(`is-hidden`);
+        list.innerHTML = ``;
+        return;
+      }
+
+      wrap.classList.remove(`is-hidden`);
+      list.innerHTML = ``;
+      uniqueNames.forEach(function (name) {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `chip-btn`;
+        btn.textContent = name;
+        btn.onclick = function () {
+          const input = document.getElementById(`player-name-input`);
+          if (input) {
+            input.value = name;
+            clearNameError();
+            input.focus();
+          }
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function clearNameError() {
+      const input = document.getElementById(`player-name-input`);
+      const msg = document.getElementById(`name-error-msg`);
+      if (input) input.classList.remove(`input-error`);
+      if (msg) msg.textContent = ``;
+    }
+
+    function handleStartGame(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById(`player-name-input`);
+      const msg = document.getElementById(`name-error-msg`);
+      if (!input) return;
+
+      const cleanName = input.value.trim();
+      if (cleanName.length < 2) {
+        input.classList.add(`input-error`);
+        if (msg) {
+          msg.textContent = `Saisis ton prénom (au moins 2 lettres) avant de commencer la partie.`;
+        }
+        input.focus();
+        return;
+      }
+
+      startSessionForPlayer(cleanName);
+    }
+
+    function startSessionForPlayer(playerName) {
+      currentSession = {
+        id: `ses_` + Date.now() + `_` + Math.floor(Math.random() * 10000),
+        playerName: playerName,
+        timestamp: new Date().toISOString(),
+        totalScore: 0,
+        activityIndex: 0,
+        scores: { map: 0, match: 0, tf: 0, quiz: 0 },
+        answeredCount: 0,
+        termResults: []
+      };
+
+      mapIndex = 0;
+      mapAnswered = false;
+      selectedMatchTermId = null;
+      matchedTermIds = [];
+      matchFirstTryErrors = {};
+      tfIndex = 0;
+      tfAnswered = false;
+      quizIndex = 0;
+      quizAnswered = false;
+
+      const welcome = document.getElementById(`screen-welcome`);
+      const game = document.getElementById(`screen-game`);
+      const summary = document.getElementById(`screen-summary`);
+      if (welcome) welcome.classList.add(`is-hidden`);
+      if (summary) summary.classList.add(`is-hidden`);
+      if (game) game.classList.remove(`is-hidden`);
+
+      updateHeaderBadges();
+      showActivity(0);
+    }
+
+    function returnToWelcome() {
+      currentSession = null;
+      const welcome = document.getElementById(`screen-welcome`);
+      const game = document.getElementById(`screen-game`);
+      const summary = document.getElementById(`screen-summary`);
+      if (game) game.classList.add(`is-hidden`);
+      if (summary) summary.classList.add(`is-hidden`);
+      if (welcome) welcome.classList.remove(`is-hidden`);
+
+      const input = document.getElementById(`player-name-input`);
+      if (input) input.focus();
+      updateHeaderBadges();
+      renderRecentPlayers();
+    }
+
+    function replaySamePlayer() {
+      if (!currentSession) {
+        returnToWelcome();
+        return;
+      }
+      startSessionForPlayer(currentSession.playerName);
+    }
+
+    /* =====================================================================
+       6. GESTION DES 4 ÉPREUVES
+       ===================================================================== */
+    function updateProgressUI() {
+      if (!currentSession) return;
+      const liveScore = document.getElementById(`live-score-label`);
+      if (liveScore) {
+        liveScore.textContent = `Score : ${currentSession.totalScore} / 20`;
+      }
+
+      const bar = document.getElementById(`game-progress-bar`);
+      const fill = document.getElementById(`game-progress-fill`);
+      const pct = Math.round((currentSession.answeredCount / 20) * 100);
+      if (bar) bar.setAttribute(`aria-valuenow`, String(currentSession.answeredCount));
+      if (fill) fill.style.width = `${pct}%`;
+
+      const pills = document.querySelectorAll(`#step-dots .step-pill`);
+      pills.forEach(function (pill) {
+        const idx = Number(pill.getAttribute(`data-step`));
+        pill.classList.remove(`current`, `done`);
+        if (idx < currentSession.activityIndex) {
+          pill.classList.add(`done`);
+        } else if (idx === currentSession.activityIndex) {
+          pill.classList.add(`current`);
+        }
+      });
+
+      updateHeaderBadges();
+    }
+
+    function showActivity(index) {
+      if (!currentSession) return;
+      currentSession.activityIndex = index;
+
+      const panels = [`act-map`, `act-match`, `act-tf`, `act-quiz`];
+      const titles = [
+        `Repérage sur le schéma`,
+        `Mots et définitions`,
+        `Vrai ou Faux ?`,
+        `Les énigmes du géographe`
+      ];
+
+      panels.forEach(function (id, i) {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle(`is-hidden`, i !== index);
+      });
+
+      const badge = document.getElementById(`game-activity-badge`);
+      const title = document.getElementById(`game-activity-title`);
+      if (badge) badge.textContent = `Épreuve ${index + 1} / 4`;
+      if (title) title.textContent = titles[index];
+
+      updateProgressUI();
+
+      if (index === 0) initMapActivity();
+      if (index === 1) initMatchActivity();
+      if (index === 2) initTfActivity();
+      if (index === 3) initQuizActivity();
+
+      refreshIcons();
+    }
+
+    function advanceActivity() {
+      if (!currentSession) return;
+      const next = currentSession.activityIndex + 1;
+      if (next < 4) {
+        showActivity(next);
+      } else {
+        finishGame();
+      }
+    }
+
+    /* --- ACTIVITÉ 1 : SCHÉMA INTERACTIF --- */
+    function initMapActivity() {
+      renderMapQuestion();
+    }
+
+    function renderMapQuestion() {
+      const q = MAP_QUESTIONS[mapIndex];
+      if (!q) return;
+      mapAnswered = false;
+
+      const counter = document.getElementById(`map-q-counter`);
+      const prompt = document.getElementById(`map-q-prompt`);
+      const hint = document.getElementById(`map-q-hint`);
+      const fb = document.getElementById(`map-feedback`);
+      const nextBtn = document.getElementById(`map-next-btn`);
+
+      if (counter) counter.textContent = `Question ${mapIndex + 1} / ${MAP_QUESTIONS.length}`;
+      if (prompt) prompt.textContent = q.prompt;
+      if (hint) hint.textContent = q.hint;
+      if (fb) fb.classList.add(`is-hidden`);
+      if (nextBtn) {
+        nextBtn.classList.add(`is-hidden`);
+        const span = nextBtn.querySelector(`span`);
+        if (span) {
+          span.textContent = mapIndex === MAP_QUESTIONS.length - 1
+            ? `Passer à l'épreuve 2`
+            : `Question suivante`;
+        }
+      }
+
+      renderGameHotspots(null, null);
+    }
+
+    function renderGameHotspots(clickedId, correctId) {
+      const layer = document.getElementById(`game-hotspots-layer`);
+      if (!layer) return;
+      layer.innerHTML = ``;
+
+      VOCAB_TERMS.forEach(function (term) {
+        const g = document.createElementNS(`http://www.w3.org/2000/svg`, `g`);
+        g.setAttribute(`class`, `hotspot-group`);
+        g.setAttribute(`tabindex`, `0`);
+        g.setAttribute(`role`, `button`);
+        g.setAttribute(`aria-label`, `Pastille numéro ${term.num}`);
+
+        if (correctId && term.id === correctId) {
+          g.classList.add(`correct`);
+        } else if (clickedId && term.id === clickedId && clickedId !== correctId) {
+          g.classList.add(`wrong`);
+        }
+
+        const circle = document.createElementNS(`http://www.w3.org/2000/svg`, `circle`);
+        circle.setAttribute(`class`, `hotspot-circle`);
+        circle.setAttribute(`cx`, String(term.x));
+        circle.setAttribute(`cy`, String(term.y));
+        circle.setAttribute(`r`, `17`);
+
+        const text = document.createElementNS(`http://www.w3.org/2000/svg`, `text`);
+        text.setAttribute(`class`, `hotspot-text`);
+        text.setAttribute(`x`, String(term.x));
+        text.setAttribute(`y`, String(term.y));
+        text.textContent = String(term.num);
+
+        g.appendChild(circle);
+        g.appendChild(text);
+
+        g.addEventListener(`click`, function () { handleMapSpotClick(term.id); });
+        g.addEventListener(`keydown`, function (e) {
+          if (e.key === `Enter` || e.key === ` `) {
+            e.preventDefault();
+            handleMapSpotClick(term.id);
+          }
+        });
+
+        layer.appendChild(g);
+      });
+    }
+
+    function handleMapSpotClick(termId) {
+      if (mapAnswered || !currentSession) return;
+      mapAnswered = true;
+
+      const q = MAP_QUESTIONS[mapIndex];
+      const isOk = termId === q.targetId;
+
+      if (isOk) {
+        currentSession.scores.map += 1;
+        currentSession.totalScore += 1;
+      }
+      currentSession.answeredCount += 1;
+      currentSession.termResults.push({
+        termId: q.targetId,
+        activity: `Schéma`,
+        correct: isOk
+      });
+
+      renderGameHotspots(termId, q.targetId);
+
+      const fb = document.getElementById(`map-feedback`);
+      const fbTitle = document.getElementById(`map-feedback-title`);
+      const fbDesc = document.getElementById(`map-feedback-desc`);
+      const nextBtn = document.getElementById(`map-next-btn`);
+
+      if (fb) {
+        fb.classList.remove(`is-hidden`, `ok`, `ko`);
+        fb.classList.add(isOk ? `ok` : `ko`);
+      }
+      if (fbTitle) {
+        const clickedTerm = getTermById(termId);
+        fbTitle.textContent = isOk
+          ? `Bravo ! C'est exactement ça (+1 point).`
+          : `Pas tout à fait : tu as cliqué sur « ${clickedTerm.label} ».`;
+      }
+      if (fbDesc) fbDesc.textContent = q.explain;
+      if (nextBtn) nextBtn.classList.remove(`is-hidden`);
+
+      updateProgressUI();
+    }
+
+    function nextMapQuestion() {
+      mapIndex += 1;
+      if (mapIndex < MAP_QUESTIONS.length) {
+        renderMapQuestion();
+      } else {
+        advanceActivity();
+      }
+    }
+
+    /* --- ACTIVITÉ 2 : ASSOCIATIONS --- */
+    function initMatchActivity() {
+      selectedMatchTermId = null;
+      matchedTermIds = [];
+      matchFirstTryErrors = {};
+
+      // Mélange déterministe / aléatoire simple des définitions
+      shuffledDefs = MATCH_PAIRS.slice().sort(function () { return Math.random() - 0.5; });
+      if (shuffledDefs[0] && shuffledDefs[0].termId === MATCH_PAIRS[0].termId) {
+        const first = shuffledDefs.shift();
+        shuffledDefs.push(first);
+      }
+
+      const fb = document.getElementById(`match-feedback`);
+      const nextBtn = document.getElementById(`match-next-btn`);
+      if (fb) fb.classList.add(`is-hidden`);
+      if (nextBtn) nextBtn.classList.add(`is-hidden`);
+
+      renderMatchBoard();
+    }
+
+    function renderMatchBoard() {
+      const termsCol = document.getElementById(`match-terms-col`);
+      const defsCol = document.getElementById(`match-defs-col`);
+      const tag = document.getElementById(`match-progress-tag`);
+      if (!termsCol || !defsCol) return;
+
+      if (tag) tag.textContent = `${matchedTermIds.length} / ${MATCH_PAIRS.length} paires`;
+
+      termsCol.innerHTML = ``;
+      MATCH_PAIRS.forEach(function (pair) {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `match-item`;
+        const isMatched = matchedTermIds.includes(pair.termId);
+        if (isMatched) btn.classList.add(`matched`);
+        if (selectedMatchTermId === pair.termId) btn.classList.add(`active-pick`);
+        btn.disabled = isMatched;
+        btn.textContent = pair.term;
+        btn.onclick = function () { selectMatchTerm(pair.termId); };
+        termsCol.appendChild(btn);
+      });
+
+      defsCol.innerHTML = ``;
+      shuffledDefs.forEach(function (pair) {
+        const btn = document.createElement(`button`);
+        btn.type = `button`;
+        btn.className = `match-item`;
+        btn.id = `match-def-` + pair.termId;
+        const isMatched = matchedTermIds.includes(pair.termId);
+        if (isMatched) btn.classList.add(`matched`);
+        btn.disabled = isMatched;
+        btn.textContent = pair.def;
+        btn.onclick = function () { selectMatchDef(pair.termId); };
+        defsCol.appendChild(btn);
+      });
+    }
+
+    function selectMatchTerm(termId) {
+      if (matchedTermIds.includes(termId)) return;
+      selectedMatchTermId = termId;
+      renderMatchBoard();
+    }
+
+    function selectMatchDef(defTermId) {
+      if (!selectedMatchTermId || !currentSession) {
+        const fb = document.getElementById(`match-feedback`);
+        const fbTitle = document.getElementById(`match-feedback-title`);
+        const fbDesc = document.getElementById(`match-feedback-desc`);
+        if (fb) {
+          fb.classList.remove(`is-hidden`, `ok`, `ko`);
+          fb.classList.add(`ko`);
+        }
+        if (fbTitle) fbTitle.textContent = `Choisis d'abord un mot à gauche !`;
+        if (fbDesc) fbDesc.textContent = `Clique sur un mot (ex. Fleuve), puis clique sur sa définition à droite.`;
+        return;
+      }
+
+      const fb = document.getElementById(`match-feedback`);
+      const fbTitle = document.getElementById(`match-feedback-title`);
+      const fbDesc = document.getElementById(`match-feedback-desc`);
+
+      if (selectedMatchTermId === defTermId) {
+        const firstTry = !matchFirstTryErrors[selectedMatchTermId];
+        matchedTermIds.push(selectedMatchTermId);
+
+        if (firstTry) {
+          currentSession.scores.match += 1;
+          currentSession.totalScore += 1;
+        }
+        currentSession.answeredCount += 1;
+        currentSession.termResults.push({
+          termId: selectedMatchTermId,
+          activity: `Associations`,
+          correct: firstTry
+        });
+
+        const matchedLabel = getTermById(selectedMatchTermId).label;
+        selectedMatchTermId = null;
+
+        if (fb) {
+          fb.classList.remove(`is-hidden`, `ok`, `ko`);
+          fb.classList.add(`ok`);
+        }
+        if (fbTitle) {
+          fbTitle.textContent = firstTry
+            ? `Exact ! « ${matchedLabel} » bien associé du premier coup (+1 point).`
+            : `Paire trouvée pour « ${matchedLabel} » !`;
+        }
+        if (fbDesc) {
+          fbDesc.textContent = matchedTermIds.length === MATCH_PAIRS.length
+            ? `Toutes les paires sont complètes ! Passe à l'épreuve suivante.`
+            : `Continue avec le mot suivant.`;
+        }
+
+        renderMatchBoard();
+        updateProgressUI();
+
+        if (matchedTermIds.length === MATCH_PAIRS.length) {
+          const nextBtn = document.getElementById(`match-next-btn`);
+          if (nextBtn) nextBtn.classList.remove(`is-hidden`);
+        }
+      } else {
+        matchFirstTryErrors[selectedMatchTermId] = true;
+        const wrongBtn = document.getElementById(`match-def-` + defTermId);
+        if (wrongBtn) wrongBtn.classList.add(`wrong-flash`);
+
+        if (fb) {
+          fb.classList.remove(`is-hidden`, `ok`, `ko`);
+          fb.classList.add(`ko`);
+        }
+        const pickedLabel = getTermById(selectedMatchTermId).label;
+        if (fbTitle) fbTitle.textContent = `Ce n'est pas la définition de « ${pickedLabel} ».`;
+        if (fbDesc) fbDesc.textContent = `Relis bien les indices et essaie une autre définition !`;
+      }
+    }
+
+    /* --- ACTIVITÉ 3 : VRAI OU FAUX --- */
+    function initTfActivity() {
+      renderTfQuestion();
+    }
+
+    function renderTfQuestion() {
+      const q = TF_QUESTIONS[tfIndex];
+      if (!q) return;
+      tfAnswered = false;
+
+      const counter = document.getElementById(`tf-q-counter`);
+      const statement = document.getElementById(`tf-statement`);
+      const btnTrue = document.getElementById(`tf-btn-true`);
+      const btnFalse = document.getElementById(`tf-btn-false`);
+      const fb = document.getElementById(`tf-feedback`);
+      const nextBtn = document.getElementById(`tf-next-btn`);
+
+      if (counter) counter.textContent = `Affirmation ${tfIndex + 1} / ${TF_QUESTIONS.length}`;
+      if (statement) statement.textContent = q.statement;
+
+      [btnTrue, btnFalse].forEach(function (b) {
+        if (!b) return;
+        b.disabled = false;
+        b.classList.remove(`is-correct`, `is-wrong`);
+      });
+
+      if (fb) fb.classList.add(`is-hidden`);
+      if (nextBtn) {
+        nextBtn.classList.add(`is-hidden`);
+        const span = nextBtn.querySelector(`span`);
+        if (span) {
+          span.textContent = tfIndex === TF_QUESTIONS.length - 1
+            ? `Passer à l'épreuve 4`
+            : `Affirmation suivante`;
+        }
+      }
+    }
+
+    function answerTrueFalse(choice) {
+      if (tfAnswered || !currentSession) return;
+      tfAnswered = true;
+
+      const q = TF_QUESTIONS[tfIndex];
+      const isOk = choice === q.answer;
+
+      if (isOk) {
+        currentSession.scores.tf += 1;
+        currentSession.totalScore += 1;
+      }
+      currentSession.answeredCount += 1;
+      currentSession.termResults.push({
+        termId: q.termId,
+        activity: `Vrai / Faux`,
+        correct: isOk
+      });
+
+      const btnTrue = document.getElementById(`tf-btn-true`);
+      const btnFalse = document.getElementById(`tf-btn-false`);
+      if (btnTrue) btnTrue.disabled = true;
+      if (btnFalse) btnFalse.disabled = true;
+
+      const chosenBtn = choice ? btnTrue : btnFalse;
+      const rightBtn = q.answer ? btnTrue : btnFalse;
+      if (rightBtn) rightBtn.classList.add(`is-correct`);
+      if (!isOk && chosenBtn) chosenBtn.classList.add(`is-wrong`);
+
+      const fb = document.getElementById(`tf-feedback`);
+      const fbTitle = document.getElementById(`tf-feedback-title`);
+      const fbDesc = document.getElementById(`tf-feedback-desc`);
+      const nextBtn = document.getElementById(`tf-next-btn`);
+
+      if (fb) {
+        fb.classList.remove(`is-hidden`, `ok`, `ko`);
+        fb.classList.add(isOk ? `ok` : `ko`);
+      }
+      if (fbTitle) fbTitle.textContent = isOk ? `Bonne réponse ! (+1 point)` : `Attention au piège !`;
+      if (fbDesc) fbDesc.textContent = q.explain;
+      if (nextBtn) nextBtn.classList.remove(`is-hidden`);
+
+      updateProgressUI();
+    }
+
+    function nextTfQuestion() {
+      tfIndex += 1;
+      if (tfIndex < TF_QUESTIONS.length) {
+        renderTfQuestion();
+      } else {
+        advanceActivity();
+      }
+    }
+
+    /* --- ACTIVITÉ 4 : ÉNIGMES QCM --- */
+    function initQuizActivity() {
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = QUIZ_QUESTIONS[quizIndex];
+      if (!q) return;
+      quizAnswered = false;
+
+      const counter = document.getElementById(`quiz-q-counter`);
+      const questionEl = document.getElementById(`quiz-question`);
+      const optionsWrap = document.getElementById(`quiz-options`);
+      const fb = document.getElementById(`quiz-feedback`);
+      const nextBtn = document.getElementById(`quiz-next-btn`);
+
+      if (counter) counter.textContent = `Énigme ${quizIndex + 1} / ${QUIZ_QUESTIONS.length}`;
+      if (questionEl) questionEl.textContent = q.question;
+      if (fb) fb.classList.add(`is-hidden`);
+      if (nextBtn) {
+        nextBtn.classList.add(`is-hidden`);
+        const span = nextBtn.querySelector(`span`);
+        if (span) {
+          span.textContent = quizIndex === QUIZ_QUESTIONS.length - 1
+            ? `Voir mon résultat final`
+            : `Énigme suivante`;
+        }
+      }
+
+      if (optionsWrap) {
+        optionsWrap.innerHTML = ``;
+        q.options.forEach(function (optText, idx) {
+          const btn = document.createElement(`button`);
+          btn.type = `button`;
+          btn.className = `choice-btn`;
+          btn.textContent = optText;
+          btn.onclick = function () { answerQuiz(idx); };
+          optionsWrap.appendChild(btn);
+        });
+      }
+    }
+
+    function answerQuiz(chosenIdx) {
+      if (quizAnswered || !currentSession) return;
+      quizAnswered = true;
+
+      const q = QUIZ_QUESTIONS[quizIndex];
+      const isOk = chosenIdx === q.correctIdx;
+
+      if (isOk) {
+        currentSession.scores.quiz += 1;
+        currentSession.totalScore += 1;
+      }
+      currentSession.answeredCount += 1;
+      currentSession.termResults.push({
+        termId: q.termId,
+        activity: `Énigmes`,
+        correct: isOk
+      });
+
+      const btns = document.querySelectorAll(`#quiz-options .choice-btn`);
+      btns.forEach(function (b, idx) {
+        b.disabled = true;
+        if (idx === q.correctIdx) b.classList.add(`is-correct`);
+        if (!isOk && idx === chosenIdx) b.classList.add(`is-wrong`);
+      });
+
+      const fb = document.getElementById(`quiz-feedback`);
+      const fbTitle = document.getElementById(`quiz-feedback-title`);
+      const fbDesc = document.getElementById(`quiz-feedback-desc`);
+      const nextBtn = document.getElementById(`quiz-next-btn`);
+
+      if (fb) {
+        fb.classList.remove(`is-hidden`, `ok`, `ko`);
+        fb.classList.add(isOk ? `ok` : `ko`);
+      }
+      if (fbTitle) fbTitle.textContent = isOk ? `Énigme résolue ! (+1 point)` : `Ce n'est pas la bonne réponse.`;
+      if (fbDesc) fbDesc.textContent = q.explain;
+      if (nextBtn) nextBtn.classList.remove(`is-hidden`);
+
+      updateProgressUI();
+    }
+
+    function nextQuizQuestion() {
+      quizIndex += 1;
+      if (quizIndex < QUIZ_QUESTIONS.length) {
+        renderQuizQuestion();
+      } else {
+        advanceActivity();
+      }
+    }
+
+    /* =====================================================================
+       7. FIN DE PARTIE & SAUVEGARDE
+       ===================================================================== */
+    async function finishGame() {
+      if (!currentSession) return;
+
+      // Sauvegarder la session dans appState
+      const finishedRecord = {
+        id: currentSession.id,
+        playerName: currentSession.playerName,
+        timestamp: new Date().toISOString(),
+        totalScore: currentSession.totalScore,
+        scores: {
+          map: currentSession.scores.map,
+          match: currentSession.scores.match,
+          tf: currentSession.scores.tf,
+          quiz: currentSession.scores.quiz
+        },
+        termResults: currentSession.termResults.slice()
+      };
+
+      appState.sessions.push(finishedRecord);
+      await persistAppState();
+
+      updateHeaderBadges();
+      renderRecentPlayers();
+      renderSummaryScreen(finishedRecord);
+      renderTeacherDashboard();
+    }
+
+    function getMasteryBadge(score) {
+      if (score >= 18) return `Grand Hydrographe !`;
+      if (score >= 15) return `Capitaine du fleuve`;
+      if (score >= 12) return `Navigateur curieux`;
+      return `Explorateur en apprentissage`;
+    }
+
+    function renderSummaryScreen(record) {
+      const game = document.getElementById(`screen-game`);
+      const summary = document.getElementById(`screen-summary`);
+      if (game) game.classList.add(`is-hidden`);
+      if (summary) summary.classList.remove(`is-hidden`);
+
+      const pct = Math.round((record.totalScore / 20) * 100);
+      const badgeEl = document.getElementById(`summary-badge`);
+      const titleEl = document.getElementById(`summary-title`);
+      const subEl = document.getElementById(`summary-subtitle`);
+      const scoreEl = document.getElementById(`summary-score-value`);
+      const pctEl = document.getElementById(`summary-pct-label`);
+
+      if (badgeEl) badgeEl.textContent = getMasteryBadge(record.totalScore);
+      if (titleEl) titleEl.textContent = `Bravo ${record.playerName} !`;
+      if (subEl) {
+        subEl.textContent = `Ton score a été enregistré dans le tableau de suivi de l'enseignant / du parent.`;
+      }
+      if (scoreEl) scoreEl.textContent = `${record.totalScore} / 20`;
+      if (pctEl) pctEl.textContent = `${pct} % de réussite`;
+
+      const breakdown = document.getElementById(`summary-breakdown-grid`);
+      if (breakdown) {
+        const parts = [
+          { label: `1. Schéma`, val: record.scores.map },
+          { label: `2. Associations`, val: record.scores.match },
+          { label: `3. Vrai / Faux`, val: record.scores.tf },
+          { label: `4. Énigmes`, val: record.scores.quiz }
+        ];
+        breakdown.innerHTML = ``;
+        parts.forEach(function (p) {
+          const card = document.createElement(`div`);
+          card.className = `kpi-card`;
+          card.innerHTML = `<span class="label-voice">${p.label}</span><span class="kpi-value">${p.val} / 5</span>`;
+          breakdown.appendChild(card);
+        });
+      }
+
+      const reviewBox = document.getElementById(`summary-review-box`);
+      if (reviewBox) {
+        const missed = record.termResults.filter(function (r) { return !r.correct; });
+        reviewBox.innerHTML = ``;
+        const h = document.createElement(`h3`);
+        if (missed.length === 0) {
+          h.textContent = `Aucune erreur : toutes les notions sont maîtrisées !`;
+          reviewBox.appendChild(h);
+        } else {
+          h.textContent = `Notions à réviser (${missed.length}) :`;
+          reviewBox.appendChild(h);
+          const wrap = document.createElement(`div`);
+          wrap.className = `row-wrap`;
+          const seen = {};
+          missed.forEach(function (m) {
+            if (seen[m.termId]) return;
+            seen[m.termId] = true;
+            const term = getTermById(m.termId);
+            const btn = document.createElement(`button`);
+            btn.type = `button`;
+            btn.className = `chip-btn`;
+            btn.textContent = `${term.label} — Voir la fiche`;
+            btn.onclick = function () {
+              selectedMindmapId = term.id;
+              switchView(`mindmap`);
+            };
+            wrap.appendChild(btn);
+          });
+          reviewBox.appendChild(wrap);
+        }
+      }
+
+      refreshIcons();
+    }
+
+    /* =====================================================================
+       8. CARTE MENTALE INTERACTIVE (13 TERMES)
+       ===================================================================== */
+    function renderMindmap() {
+      const chipsWrap = document.getElementById(`mindmap-chips-list`);
+      const layer = document.getElementById(`mindmap-hotspots-layer`);
+      if (!chipsWrap || !layer) return;
+
+      chipsWrap.innerHTML = ``;
+      layer.innerHTML = ``;
+
+      VOCAB_TERMS.forEach(function (term) {
+        const isActive = term.id === selectedMindmapId;
+
+        const chip = document.createElement(`button`);
+        chip.type = `button`;
+        chip.className = `term-chip` + (isActive ? ` active` : ``);
+        chip.textContent = `${term.num}. ${term.label}`;
+        chip.onclick = function () {
+          selectedMindmapId = term.id;
+          renderMindmap();
+        };
+        chipsWrap.appendChild(chip);
+
+        const g = document.createElementNS(`http://www.w3.org/2000/svg`, `g`);
+        g.setAttribute(`class`, `hotspot-group` + (isActive ? ` selected` : ``));
+        g.setAttribute(`tabindex`, `0`);
+        g.setAttribute(`role`, `button`);
+        g.setAttribute(`aria-label`, `${term.num}. ${term.label}`);
+
+        const circle = document.createElementNS(`http://www.w3.org/2000/svg`, `circle`);
+        circle.setAttribute(`class`, `hotspot-circle`);
+        circle.setAttribute(`cx`, String(term.x));
+        circle.setAttribute(`cy`, String(term.y));
+        circle.setAttribute(`r`, `17`);
+
+        const text = document.createElementNS(`http://www.w3.org/2000/svg`, `text`);
+        text.setAttribute(`class`, `hotspot-text`);
+        text.setAttribute(`x`, String(term.x));
+        text.setAttribute(`y`, String(term.y));
+        text.textContent = String(term.num);
+
+        g.appendChild(circle);
+        g.appendChild(text);
+
+        g.addEventListener(`click`, function () {
+          selectedMindmapId = term.id;
+          renderMindmap();
+        });
+        g.addEventListener(`keydown`, function (e) {
+          if (e.key === `Enter` || e.key === ` `) {
+            e.preventDefault();
+            selectedMindmapId = term.id;
+            renderMindmap();
+          }
+        });
+
+        layer.appendChild(g);
+      });
+
+      const activeTerm = getTermById(selectedMindmapId);
+      const numEl = document.getElementById(`mindmap-term-num`);
+      const titleEl = document.getElementById(`mindmap-term-title`);
+      const defEl = document.getElementById(`mindmap-term-def`);
+      const tipEl = document.getElementById(`mindmap-term-tip`);
+
+      if (numEl) numEl.textContent = `Notion n°${activeTerm.num}`;
+      if (titleEl) titleEl.textContent = activeTerm.label;
+      if (defEl) defEl.textContent = activeTerm.def;
+      if (tipEl) tipEl.textContent = activeTerm.tip;
+    }
+
+    /* =====================================================================
+       9. TABLEAU DE SUIVI ENSEIGNANT / PARENT
+       ===================================================================== */
+    function formatDateFr(iso) {
+      try {
+        const d = new Date(iso);
+        return d.toLocaleDateString(`fr-FR`, {
+          day: `2-digit`,
+          month: `2-digit`,
+          year: `2-digit`,
+          hour: `2-digit`,
+          minute: `2-digit`
+        });
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function getFilteredSessions() {
+      const searchEl = document.getElementById(`filter-search`);
+      const levelEl = document.getElementById(`filter-level`);
+      const sortEl = document.getElementById(`filter-sort`);
+
+      const query = searchEl ? searchEl.value.trim().toLowerCase() : ``;
+      const level = levelEl ? levelEl.value : `all`;
+      const sort = sortEl ? sortEl.value : `newest`;
+
+      const filtered = appState.sessions.filter(function (s) {
+        const matchesName = !query || s.playerName.toLowerCase().includes(query);
+        let matchesLevel = true;
+        if (level === `high`) matchesLevel = s.totalScore >= 16;
+        if (level === `mid`) matchesLevel = s.totalScore >= 12 && s.totalScore < 16;
+        if (level === `low`) matchesLevel = s.totalScore < 12;
+        return matchesName && matchesLevel;
+      });
+
+      filtered.sort(function (a, b) {
+        if (sort === `score_desc`) return b.totalScore - a.totalScore;
+        if (sort === `score_asc`) return a.totalScore - b.totalScore;
+        if (sort === `name_asc`) return a.playerName.localeCompare(b.playerName, `fr`);
+        return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+      });
+
+      return filtered;
+    }
+
+    function resetTeacherFilters() {
+      const searchEl = document.getElementById(`filter-search`);
+      const levelEl = document.getElementById(`filter-level`);
+      const sortEl = document.getElementById(`filter-sort`);
+      if (searchEl) searchEl.value = ``;
+      if (levelEl) levelEl.value = `all`;
+      if (sortEl) sortEl.value = `newest`;
+      renderTeacherDashboard();
+    }
+
+    function renderTeacherDashboard() {
+      const sessions = appState.sessions;
+      const kpiPlayers = document.getElementById(`kpi-players`);
+      const kpiSessions = document.getElementById(`kpi-sessions`);
+      const kpiAvg = document.getElementById(`kpi-avg`);
+      const kpiBest = document.getElementById(`kpi-best`);
+      const kpiBestPlayer = document.getElementById(`kpi-best-player`);
+
+      const emptyEl = document.getElementById(`teacher-empty-state`);
+      const popEl = document.getElementById(`teacher-populated`);
+
+      const distinct = {};
+      let sum = 0;
+      let best = null;
+      sessions.forEach(function (s) {
+        distinct[s.playerName.toLowerCase()] = true;
+        sum += s.totalScore;
+        if (!best || s.totalScore > best.totalScore) best = s;
+      });
+
+      if (kpiPlayers) kpiPlayers.textContent = String(Object.keys(distinct).length);
+      if (kpiSessions) kpiSessions.textContent = String(sessions.length);
+      if (kpiAvg) {
+        kpiAvg.textContent = sessions.length > 0
+          ? `${(sum / sessions.length).toFixed(1).replace(`.`, `,`)} / 20`
+          : `—`;
+      }
+      if (kpiBest) kpiBest.textContent = best ? `${best.totalScore} / 20` : `—`;
+      if (kpiBestPlayer) {
+        kpiBestPlayer.textContent = best ? `Obtenu par ${best.playerName}` : `Aucune partie`;
+      }
+
+      if (sessions.length === 0) {
+        if (emptyEl) emptyEl.classList.remove(`is-hidden`);
+        if (popEl) popEl.classList.add(`is-hidden`);
+        return;
+      }
+
+      if (emptyEl) emptyEl.classList.add(`is-hidden`);
+      if (popEl) popEl.classList.remove(`is-hidden`);
+
+      const filtered = getFilteredSessions();
+      const tbody = document.getElementById(`teacher-table-body`);
+      const noMatch = document.getElementById(`teacher-no-match`);
+      if (!tbody) return;
+
+      tbody.innerHTML = ``;
+      if (filtered.length === 0) {
+        if (noMatch) noMatch.classList.remove(`is-hidden`);
+      } else {
+        if (noMatch) noMatch.classList.add(`is-hidden`);
+      }
+
+      filtered.forEach(function (s) {
+        const tr = document.createElement(`tr`);
+
+        // Notions à revoir
+        const missedMap = {};
+        (s.termResults || []).forEach(function (r) {
+          if (!r.correct) missedMap[r.termId] = true;
+        });
+        const missedIds = Object.keys(missedMap);
+        const missedText = missedIds.length === 0
+          ? `Tout acquis`
+          : missedIds.map(function (id) { return getTermById(id).label; }).join(`, `);
+
+        const scoreTagClass = s.totalScore >= 16
+          ? `tag tag-positive`
+          : (s.totalScore >= 12 ? `tag tag-warning` : `tag tag-error`);
+
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(s.playerName)}</strong></td>
+          <td>${escapeHtml(formatDateFr(s.timestamp))}</td>
+          <td><span class="${scoreTagClass}">${s.totalScore} / 20</span></td>
+          <td>${s.scores.map} / 5</td>
+          <td>${s.scores.match} / 5</td>
+          <td>${s.scores.tf} / 5</td>
+          <td>${s.scores.quiz} / 5</td>
+          <td>${escapeHtml(missedText)}</td>
+          <td>
+            <div class="row-wrap" style="gap: var(--space-xs);">
+              <button type="button" class="btn btn-quiet" onclick="toggleSessionDetail('${s.id}')">Détails</button>
+              <button type="button" class="btn btn-danger-outline" style="min-height: 36px; padding: var(--space-xs) var(--space-sm); font-size: 0.82rem;" data-armed="false" onclick="deleteSession('${s.id}', this)">Suppr.</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      renderSessionDetailPanel();
+      renderMasteryLollipops(filtered.length > 0 ? filtered : sessions);
+      refreshIcons();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function toggleSessionDetail(sessionId) {
+      selectedDetailId = selectedDetailId === sessionId ? null : sessionId;
+      renderSessionDetailPanel();
+    }
+
+    function renderSessionDetailPanel() {
+      const panel = document.getElementById(`teacher-session-detail`);
+      if (!panel) return;
+      if (!selectedDetailId) {
+        panel.classList.add(`is-hidden`);
+        panel.innerHTML = ``;
+        return;
+      }
+
+      const s = appState.sessions.find(function (item) { return item.id === selectedDetailId; });
+      if (!s) {
+        panel.classList.add(`is-hidden`);
+        return;
+      }
+
+      panel.classList.remove(`is-hidden`);
+      panel.innerHTML = ``;
+
+      const header = document.createElement(`div`);
+      header.className = `row-wrap`;
+      header.style.justifyContent = `space-between`;
+      header.innerHTML = `
+        <div>
+          <span class="label-voice">Bilan détaillé · ${escapeHtml(formatDateFr(s.timestamp))}</span>
+          <h3>${escapeHtml(s.playerName)} — ${s.totalScore} / 20 (${Math.round((s.totalScore / 20) * 100)} %)</h3>
+        </div>
+        <button type="button" class="btn btn-quiet" onclick="toggleSessionDetail('${s.id}')">Fermer</button>
+      `;
+      panel.appendChild(header);
+
+      const grid = document.createElement(`div`);
+      grid.className = `row-wrap`;
+      (s.termResults || []).forEach(function (r) {
+        const chip = document.createElement(`span`);
+        chip.className = `tag ` + (r.correct ? `tag-positive` : `tag-error`);
+        chip.textContent = `${r.correct ? `✓` : `✗`} ${getTermById(r.termId).label} (${r.activity})`;
+        grid.appendChild(chip);
+      });
+      panel.appendChild(grid);
+    }
+
+    function renderMasteryLollipops(sessionPool) {
+      const container = document.getElementById(`mastery-lollipop-list`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      const stats = {};
+      VOCAB_TERMS.forEach(function (t) {
+        stats[t.id] = { ok: 0, total: 0 };
+      });
+
+      sessionPool.forEach(function (s) {
+        (s.termResults || []).forEach(function (r) {
+          if (stats[r.termId]) {
+            stats[r.termId].total += 1;
+            if (r.correct) stats[r.termId].ok += 1;
+          }
+        });
+      });
+
+      VOCAB_TERMS.forEach(function (t) {
+        const st = stats[t.id];
+        const pct = st.total > 0 ? Math.round((st.ok / st.total) * 100) : 0;
+        const barClass = st.total === 0 ? `` : (pct >= 75 ? `high` : (pct >= 50 ? `mid` : `low`));
+
+        const row = document.createElement(`div`);
+        row.className = `lollipop-row`;
+        row.innerHTML = `
+          <span style="font-weight: 700; font-size: 0.9rem;">${escapeHtml(t.label)}</span>
+          <div class="lollipop-track" title="${st.ok} réussite(s) sur ${st.total} essai(s)">
+            <div class="lollipop-bar ${barClass}" style="width: ${pct}%;"></div>
+          </div>
+          <span class="lollipop-pct">${st.total > 0 ? pct + ` %` : `—`}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    async function deleteSession(sessionId, btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmer ?`;
+        return;
+      }
+      appState.sessions = appState.sessions.filter(function (s) { return s.id !== sessionId; });
+      if (selectedDetailId === sessionId) selectedDetailId = null;
+      await persistAppState();
+      updateHeaderBadges();
+      renderRecentPlayers();
+      renderTeacherDashboard();
+    }
+
+    async function clearAllResults(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Cliquer encore pour effacer`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        const span = btn.querySelector(`span`);
+        if (span) span.textContent = `Tout effacer`;
+      }
+      appState.sessions = [];
+      selectedDetailId = null;
+      await persistAppState();
+      updateHeaderBadges();
+      renderRecentPlayers();
+      renderTeacherDashboard();
+    }
+
+    function exportResultsCsv() {
+      const sessions = getFilteredSessions();
+      if (sessions.length === 0) return;
+
+      const header = [`Joueur`, `Date`, `Score / 20`, `Pourcentage`, `Schéma / 5`, `Associations / 5`, `Vrai-Faux / 5`, `Énigmes / 5`, `Notions à revoir`];
+      const rows = [header.join(`;`)];
+
+      sessions.forEach(function (s) {
+        const pct = Math.round((s.totalScore / 20) * 100);
+        const missed = [];
+        (s.termResults || []).forEach(function (r) {
+          if (!r.correct) {
+            const lbl = getTermById(r.termId).label;
+            if (!missed.includes(lbl)) missed.push(lbl);
+          }
+        });
+        const cols = [
+          `"` + s.playerName.replace(/"/g, `""`) + `"`,
+          `"` + formatDateFr(s.timestamp) + `"`,
+          s.totalScore,
+          pct + `%`,
+          s.scores.map,
+          s.scores.match,
+          s.scores.tf,
+          s.scores.quiz,
+          `"` + (missed.length ? missed.join(`, `) : `Aucune`) + `"`
+        ];
+        rows.push(cols.join(`;`));
+      });
+
+      const csvContent = `\uFEFF` + rows.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `suivi-vocabulaire-hydrographique.csv`
+        });
+      } else {
+        const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement(`a`);
+        a.href = url;
+        a.download = `suivi-vocabulaire-hydrographique.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
